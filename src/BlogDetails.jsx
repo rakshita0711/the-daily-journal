@@ -5,6 +5,7 @@ import "./App.css";
 
 function BlogDetails() {
   const { id } = useParams();
+  const theme = localStorage.getItem("journal-theme") || "light";
 
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -56,7 +57,7 @@ function BlogDetails() {
   }
 
   return (
-    <div className="blog-detail-page">
+    <div className={`blog-detail-page ${theme}-theme`}>
 
       <nav className="detail-navbar">
         <Link to="/" className="back-link">

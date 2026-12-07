@@ -12,6 +12,21 @@ function App() {
   const [subscribed, setSubscribed] = useState(false);
   const [selectedBlog, setSelectedBlog] = useState(null);
 
+  // Theme
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("journal-theme") || "light"
+  );
+
+  useEffect(() => {
+    localStorage.setItem("journal-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((previousTheme) =>
+      previousTheme === "light" ? "dark" : "light"
+    );
+  };
+
   // Pagination and sorting
   const [currentPage, setCurrentPage] = useState(1);
   const [sortOrder, setSortOrder] = useState("newest");
@@ -112,7 +127,7 @@ function App() {
   };
 
   return (
-    <div className="website">
+    <div className={`website ${theme}-theme`}>
 
       {/* Navigation */}
       <header className="navbar">
@@ -135,9 +150,20 @@ function App() {
           <a href="#newsletter" onClick={() => setMenuOpen(false)}>Contact</a>
         </nav>
 
-        <a href="#newsletter" className="nav-button">
-          Subscribe →
-        </a>
+        <div className="nav-actions">
+          <button
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+          >
+            {theme === "light" ? "🌙" : "☀️"}
+          </button>
+
+          <a href="#newsletter" className="nav-button">
+            Subscribe →
+          </a>
+        </div>
       </header>
 
       {/* Hero */}

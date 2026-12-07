@@ -2202,3 +2202,243 @@ button {
     flex: 1;
   }
 }
+
+
+
+/* ==============================
+   DARK THEME
+============================== */
+
+.website.dark-theme {
+  --background: #171717;
+  --white: #222222;
+  --dark: #f3eee8;
+  --muted: #b5aaa0;
+  --primary: #d99a78;
+
+  background: #171717;
+  color: #f3eee8;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.dark-theme .navbar,
+.dark-theme .footer {
+  background: #202020;
+}
+
+.dark-theme .hero,
+.dark-theme .articles-section,
+.dark-theme .about-section {
+  background: #171717;
+}
+
+.dark-theme .newsletter {
+  background: #29231f;
+}
+
+.dark-theme .section-heading h2,
+.dark-theme .hero h1,
+.dark-theme .about-content h2,
+.dark-theme .newsletter h2,
+.dark-theme .blog-content h3 {
+  color: #f3eee8;
+}
+
+.dark-theme p,
+.dark-theme .blog-meta,
+.dark-theme .blog-footer,
+.dark-theme .about-content p {
+  color: #b5aaa0;
+}
+
+.dark-theme .blog-card {
+  background: #242424;
+  border: 1px solid #38322e;
+}
+
+.dark-theme .search-box,
+.dark-theme .search-box input,
+.dark-theme .sort-box select,
+.dark-theme .newsletter input {
+  background: #242424;
+  color: #f3eee8;
+  border-color: #48403a;
+}
+
+.dark-theme .search-box input::placeholder,
+.dark-theme .newsletter input::placeholder {
+  color: #aaa09a;
+}
+
+.dark-theme .category {
+  background: #242424;
+  color: #e7ded6;
+  border-color: #48403a;
+}
+
+.dark-theme .category:hover,
+.dark-theme .category.active {
+  background: #bd7654;
+  color: #fff;
+  border-color: #bd7654;
+}
+
+.dark-theme .pagination-btn,
+.dark-theme .page-number {
+  background: #242424;
+  color: #f3eee8;
+  border-color: #48403a;
+}
+
+.dark-theme .pagination-btn:hover:not(:disabled),
+.dark-theme .page-number:hover,
+.dark-theme .page-number.active {
+  background: #bd7654;
+  color: #fff;
+  border-color: #bd7654;
+}
+
+.dark-theme .pagination-info {
+  color: #b5aaa0;
+}
+
+.dark-theme .nav-links a,
+.dark-theme .footer a {
+  color: #e7ded6;
+}
+
+.dark-theme .nav-links a:hover,
+.dark-theme .footer a:hover {
+  color: #d99a78;
+}
+
+.dark-theme .logo {
+  color: #f3eee8;
+}
+
+.dark-theme .sort-box label {
+  color: #b5aaa0;
+}
+
+.dark-theme .sort-box select option {
+  background: #242424;
+  color: #f3eee8;
+}
+
+.dark-theme .no-results {
+  color: #f3eee8;
+}
+
+.dark-theme .no-results p {
+  color: #b5aaa0;
+}
+
+.dark-theme .modal-overlay {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.dark-theme .article-modal {
+  background: #242424;
+  color: #f3eee8;
+}
+
+.dark-theme .article-modal h2 {
+  color: #f3eee8;
+}
+
+.dark-theme .article-modal p {
+  color: #b5aaa0;
+}
+
+/* Theme Toggle Button */
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.theme-toggle {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e5ded5;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 19px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+  background: #bd7654;
+  border-color: #bd7654;
+  transform: rotate(15deg);
+}
+
+.dark-theme .theme-toggle {
+  border-color: #48403a;
+  background: #292929;
+}
+
+.dark-theme .theme-toggle:hover {
+  background: #bd7654;
+  border-color: #bd7654;
+}
+
+/* Mobile Theme Toggle */
+
+@media (max-width: 768px) {
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+
+/* COMPLETE BLOG DETAILS DARK THEME */
+
+.blog-detail-page.dark-theme {
+  min-height: 100vh;
+  background: #171717 !important;
+  color: #f3eee8;
+}
+
+.blog-detail-page.dark-theme .detail-navbar {
+  background: #202020 !important;
+  border-bottom: 1px solid #38322e;
+}
+
+.blog-detail-page.dark-theme .detail-content {
+  background: #171717 !important;
+  color: #f3eee8;
+}
+
+.blog-detail-page.dark-theme .detail-content h1,
+.blog-detail-page.dark-theme .detail-content h2,
+.blog-detail-page.dark-theme .detail-content h3,
+.blog-detail-page.dark-theme .detail-content .section-label {
+  color: #f3eee8;
+}
+
+.blog-detail-page.dark-theme .detail-meta,
+.blog-detail-page.dark-theme .detail-description,
+.blog-detail-page.dark-theme .detail-text {
+  color: #b5aaa0;
+}
+
+.blog-detail-page.dark-theme .back-link {
+  color: #d99a78;
+}
+
+.blog-detail-page.dark-theme .not-found {
+  background: #171717 !important;
+  color: #f3eee8;
+}
