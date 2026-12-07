@@ -12,6 +12,8 @@ import App from "./App";
 import BlogDetails from "./BlogDetails";
 import Admin from "./Admin";
 import AdminLogin from "./AdminLogin";
+import SavedArticles from "./SavedArticles";
+import AllArticles from "./AllArticles";
 
 // Protect Admin Dashboard
 function ProtectedRoute({ children }) {
@@ -38,6 +40,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             </ProtectedRoute>
           }
         />
+        <Route path="/articles" element={<AllArticles />} />
+        <Route path="/bookmarks" element={<SavedArticles />} />
+        
       </Routes>
     </BrowserRouter>
   </React.StrictMode>

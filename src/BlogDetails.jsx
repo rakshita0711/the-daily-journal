@@ -5,16 +5,42 @@ import "./App.css";
 
 function BlogDetails() {
   const { id } = useParams();
-  const theme = localStorage.getItem("journal-theme") || "light";
 
+  const [readingProgress, setReadingProgress] = useState(0);
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const theme = localStorage.getItem("journal-theme") || "light";
+
+  // Reading progress
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollTop = window.scrollY;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+      const progress =
+        docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+
+      setReadingProgress(Math.min(100, Math.max(0, progress)));
+    };
+
+    window.addEventListener("scroll", updateProgress);
+    updateProgress();
+
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+    };
+  }, []);
 
   // Fetch selected blog from MongoDB
   useEffect(() => {
     const fetchBlog = async () => {
       try {
+        setLoading(true);
+        setError("");
+
         const response = await fetch(
           `https://the-daily-journal-6xrc.onrender.com/api/blogs/${id}`
         );
@@ -58,6 +84,14 @@ function BlogDetails() {
 
   return (
     <div className={`blog-detail-page ${theme}-theme`}>
+
+      {/* Reading Progress Bar */}
+      <div className="reading-progress-container">
+        <div
+          className="reading-progress-bar"
+          style={{ width: `${readingProgress}%` }}
+        ></div>
+      </div>
 
       <nav className="detail-navbar">
         <Link to="/" className="back-link">

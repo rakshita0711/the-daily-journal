@@ -27,6 +27,31 @@ function App() {
     );
   };
 
+  // Bookmarks
+  const [savedBlogIds, setSavedBlogIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("savedBlogs")) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("savedBlogs", JSON.stringify(savedBlogIds));
+  }, [savedBlogIds]);
+
+  const toggleBookmark = (blogId) => {
+    const id = String(blogId);
+
+    setSavedBlogIds((previousIds) =>
+      previousIds.includes(id)
+        ? previousIds.filter((savedId) => savedId !== id)
+        : [...previousIds, id]
+    );
+  };
+
   // Pagination and sorting
   const [currentPage, setCurrentPage] = useState(1);
   const [sortOrder, setSortOrder] = useState("newest");
@@ -36,7 +61,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch blogs from MongoDB through backend API
+  // Fetch blogs from MongoDB
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
@@ -61,7 +86,7 @@ function App() {
     fetchBlogs();
   }, []);
 
-  // Search and category filters
+  // Search, category and bookmark filters
   const filteredBlogs = allBlogs.filter((blog) => {
     const matchesCategory =
       activeCategory === "All" ||
@@ -73,7 +98,11 @@ function App() {
         .toLowerCase()
         .includes(search.toLowerCase());
 
-    return matchesCategory && matchesSearch;
+    const matchesSaved =
+      !showSavedOnly ||
+      savedBlogIds.includes(String(blog.id));
+
+    return matchesCategory && matchesSearch && matchesSaved;
   });
 
   // Sort articles
@@ -94,7 +123,7 @@ function App() {
       : dateB - dateA;
   });
 
-  // Pagination calculations
+  // Pagination
   const totalPages = Math.ceil(
     sortedBlogs.length / blogsPerPage
   );
@@ -148,6 +177,12 @@ function App() {
           <a href="#articles" onClick={() => setMenuOpen(false)}>Articles</a>
           <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
           <a href="#newsletter" onClick={() => setMenuOpen(false)}>Contact</a>
+          <Link to="/articles" onClick={() => setMenuOpen(false)}>
+   Articles
+</Link>
+          <Link to="/bookmarks" onClick={() => setMenuOpen(false)}>
+  My Bookmarks ♡
+</Link>
         </nav>
 
         <div className="nav-actions">
@@ -155,7 +190,6 @@ function App() {
             className="theme-toggle"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-            title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
           >
             {theme === "light" ? "🌙" : "☀️"}
           </button>
@@ -248,18 +282,34 @@ function App() {
             <button
               key={category}
               className={
-                activeCategory === category
+                activeCategory === category && !showSavedOnly
                   ? "category active"
                   : "category"
               }
               onClick={() => {
                 setActiveCategory(category);
+                setShowSavedOnly(false);
                 setCurrentPage(1);
               }}
             >
               {category}
             </button>
           ))}
+
+          <button
+            className={
+              showSavedOnly
+                ? "category active"
+                : "category"
+            }
+            onClick={() => {
+              setShowSavedOnly(!showSavedOnly);
+              setActiveCategory("All");
+              setCurrentPage(1);
+            }}
+          >
+            ♡ Saved Articles ({savedBlogIds.length})
+          </button>
         </div>
 
         {/* Blog Cards */}
@@ -269,62 +319,89 @@ function App() {
           ) : error ? (
             <p>{error}</p>
           ) : (
-            currentBlogs.map((blog) => (
-              <article className="blog-card" key={blog.id}>
-                <div className="blog-image">
-                  {blog.image?.trim() && (
-                    <img
-                      src={blog.image}
-                      alt={blog.title}
-                      loading="lazy"
-                    />
-                  )}
+            currentBlogs.map((blog) => {
+              const isSaved = savedBlogIds.includes(String(blog.id));
 
-                  <span className="blog-category">
-                    {blog.category}
-                  </span>
-                </div>
+              return (
+                <article className="blog-card" key={blog.id}>
+                  <div className="blog-image">
+                    {blog.image?.trim() && (
+                      <img
+                        src={blog.image}
+                        alt={blog.title}
+                        loading="lazy"
+                      />
+                    )}
 
-                <div className="blog-content">
-                  <div className="blog-meta">
-                    <span>{blog.date}</span>
-                    <span>◷ {blog.readTime}</span>
-                  </div>
+                    <span className="blog-category">
+                      {blog.category}
+                    </span>
 
-                  <h3>{blog.title}</h3>
-
-                  <p>{blog.description}</p>
-
-                  <div className="blog-footer">
-                    <span>By {blog.author}</span>
-
-                    <Link
-                      to={`/blog/${blog.id}`}
-                      className="read-more"
+                    <button
+                      className={`bookmark-btn ${isSaved ? "saved" : ""}`}
+                      onClick={() => toggleBookmark(blog.id)}
+                      aria-label={
+                        isSaved ? "Remove bookmark" : "Save article"
+                      }
+                      title={
+                        isSaved ? "Remove bookmark" : "Save article"
+                      }
                     >
-                      Read More →
-                    </Link>
+                      {isSaved ? "♥" : "♡"}
+                    </button>
                   </div>
-                </div>
-              </article>
-            ))
+
+                  <div className="blog-content">
+                    <div className="blog-meta">
+                      <span>{blog.date}</span>
+                      <span>◷ {blog.readTime}</span>
+                    </div>
+
+                    <h3>{blog.title}</h3>
+
+                    <p>{blog.description}</p>
+
+                    <div className="blog-footer">
+                      <span>By {blog.author}</span>
+
+                      <Link
+                        to={`/blog/${blog.id}`}
+                        className="read-more"
+                      >
+                        Read More →
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
           )}
         </div>
 
         {/* No Results */}
         {!loading && !error && filteredBlogs.length === 0 && (
           <div className="no-results">
-            <h3>No articles found</h3>
-            <p>Try another search or category.</p>
+            <h3>
+              {showSavedOnly
+                ? "No saved articles yet"
+                : "No articles found"}
+            </h3>
+
+            <p>
+              {showSavedOnly
+                ? "Bookmark your favourite articles to see them here."
+                : "Try another search or category."}
+            </p>
 
             <button
               onClick={() => {
                 setSearch("");
                 setActiveCategory("All");
+                setShowSavedOnly(false);
                 setCurrentPage(1);
               }}
             >
-              Clear Filters
+              View All Articles
             </button>
           </div>
         )}
@@ -332,7 +409,6 @@ function App() {
         {/* Pagination */}
         {!loading && !error && totalPages > 1 && (
           <div className="pagination">
-
             <button
               className="pagination-btn"
               onClick={() => handlePageChange(currentPage - 1)}
@@ -367,7 +443,6 @@ function App() {
             >
               Next →
             </button>
-
           </div>
         )}
 
@@ -392,7 +467,6 @@ function App() {
 
         <div className="about-content">
           <span className="eyebrow">A LITTLE ABOUT US</span>
-
           <h2>Stories bring us closer.</h2>
 
           <p>
@@ -406,9 +480,7 @@ function App() {
       {/* Newsletter */}
       <section className="newsletter" id="newsletter">
         <div className="newsletter-icon">✉</div>
-
         <span className="eyebrow">STAY INSPIRED</span>
-
         <h2>Get Stories in Your Inbox</h2>
 
         <p>
@@ -439,7 +511,6 @@ function App() {
       {/* Footer */}
       <footer className="footer">
         <div className="footer-main">
-
           <div className="footer-brand">
             <a href="#home" className="logo">
               The Daily<span>Journal.</span>
@@ -474,7 +545,6 @@ function App() {
               Email Us
             </a>
           </div>
-
         </div>
 
         <div className="footer-bottom">
