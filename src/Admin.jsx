@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./App.css";
 
-const API_URL = "http://localhost:5000/api/blogs";
+const API_URL = "https://the-daily-journal-6xrc.onrender.com/api/blogs";
 
 function Admin() {
   const navigate = useNavigate();
@@ -122,7 +122,7 @@ function Admin() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/admin/blogs",
+        "https://the-daily-journal-6xrc.onrender.com/api/admin/blogs",
         {
           headers: {
             Authorization: `Bearer ${token}`,

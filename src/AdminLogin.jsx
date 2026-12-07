@@ -19,7 +19,7 @@ function AdminLogin() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/admin/login",
+        "https://the-daily-journal-6xrc.onrender.com/api/admin/login",
         {
           method: "POST",
           headers: {

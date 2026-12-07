@@ -15,7 +15,7 @@ function BlogDetails() {
     const fetchBlog = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/blogs/${id}`
+          `https://the-daily-journal-6xrc.onrender.com/api/blogs/${id}`
         );
 
         if (!response.ok) {
