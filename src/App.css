@@ -2442,3 +2442,23 @@ button {
   background: #171717 !important;
   color: #f3eee8;
 }
+
+/* MOBILE MENU DARK THEME */
+
+.dark-theme .menu-toggle {
+  color: #f3eee8;
+  background: transparent;
+  border: none;
+}
+
+.dark-theme .nav-links {
+  background: #202020 !important;
+}
+
+.dark-theme .nav-links a {
+  color: #f3eee8;
+}
+
+.dark-theme .nav-links a:hover {
+  color: #d99a78;
+}
