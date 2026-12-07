@@ -52,11 +52,10 @@ function App() {
     );
   };
 
-  // Pagination and sorting
-  const [currentPage, setCurrentPage] = useState(1);
+  // Sorting
   const [sortOrder, setSortOrder] = useState("newest");
-  const blogsPerPage = 6;
 
+  // Blog data
   const [allBlogs, setAllBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -93,7 +92,7 @@ function App() {
       blog.category === activeCategory;
 
     const matchesSearch =
-      blog.title.toLowerCase().includes(search.toLowerCase()) ||
+      (blog.title || "").toLowerCase().includes(search.toLowerCase()) ||
       (blog.description || "")
         .toLowerCase()
         .includes(search.toLowerCase());
@@ -108,11 +107,11 @@ function App() {
   // Sort articles
   const sortedBlogs = [...filteredBlogs].sort((a, b) => {
     if (sortOrder === "az") {
-      return a.title.localeCompare(b.title);
+      return (a.title || "").localeCompare(b.title || "");
     }
 
     if (sortOrder === "za") {
-      return b.title.localeCompare(a.title);
+      return (b.title || "").localeCompare(a.title || "");
     }
 
     const dateA = new Date(a.date).getTime();
@@ -123,17 +122,8 @@ function App() {
       : dateB - dateA;
   });
 
-  // Pagination
-  const totalPages = Math.ceil(
-    sortedBlogs.length / blogsPerPage
-  );
-
-  const startIndex = (currentPage - 1) * blogsPerPage;
-
-  const currentBlogs = sortedBlogs.slice(
-    startIndex,
-    startIndex + blogsPerPage
-  );
+  // Show only 6 articles on homepage
+  const currentBlogs = sortedBlogs.slice(0, 3);
 
   // Newsletter
   const handleSubscribe = (e) => {
@@ -143,16 +133,6 @@ function App() {
       setSubscribed(true);
       setEmail("");
     }
-  };
-
-  // Change page
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-
-    document.getElementById("articles")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
   };
 
   return (
@@ -173,16 +153,29 @@ function App() {
         </button>
 
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
-          <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
-          <a href="#articles" onClick={() => setMenuOpen(false)}>Articles</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-          <a href="#newsletter" onClick={() => setMenuOpen(false)}>Contact</a>
+          <a href="#home" onClick={() => setMenuOpen(false)}>
+            Home
+          </a>
+
+          <a href="#articles" onClick={() => setMenuOpen(false)}>
+            Latest Articles
+          </a>
+
+          <a href="#about" onClick={() => setMenuOpen(false)}>
+            About
+          </a>
+
+          <a href="#newsletter" onClick={() => setMenuOpen(false)}>
+            Contact
+          </a>
+
           <Link to="/articles" onClick={() => setMenuOpen(false)}>
-   Articles
-</Link>
+            All Articles
+          </Link>
+
           <Link to="/bookmarks" onClick={() => setMenuOpen(false)}>
-  My Bookmarks ♡
-</Link>
+            My Bookmarks ♡
+          </Link>
         </nav>
 
         <div className="nav-actions">
@@ -234,7 +227,7 @@ function App() {
         </div>
       </section>
 
-      {/* Articles */}
+      {/* Latest Articles */}
       <section className="articles-section" id="articles">
         <div className="section-heading">
           <span className="eyebrow">OUR LATEST STORIES</span>
@@ -243,41 +236,35 @@ function App() {
         </div>
 
         {/* Search */}
-        <div className="search-box">
+        {/* <div className="search-box">
           <span>⌕</span>
 
           <input
             type="text"
             placeholder="Search articles..."
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(e) => setSearch(e.target.value)}
           />
-        </div>
+        </div> */}
 
         {/* Sort */}
-        <div className="sort-box">
+        {/* <div className="sort-box">
           <label htmlFor="sort-articles">Sort by:</label>
 
           <select
             id="sort-articles"
             value={sortOrder}
-            onChange={(e) => {
-              setSortOrder(e.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(e) => setSortOrder(e.target.value)}
           >
             <option value="newest">Newest to Oldest</option>
             <option value="oldest">Oldest to Newest</option>
             <option value="az">Title: A–Z</option>
             <option value="za">Title: Z–A</option>
           </select>
-        </div>
+        </div> */}
 
         {/* Categories */}
-        <div className="categories">
+        {/* <div className="categories">
           {categories.map((category) => (
             <button
               key={category}
@@ -289,7 +276,6 @@ function App() {
               onClick={() => {
                 setActiveCategory(category);
                 setShowSavedOnly(false);
-                setCurrentPage(1);
               }}
             >
               {category}
@@ -298,19 +284,16 @@ function App() {
 
           <button
             className={
-              showSavedOnly
-                ? "category active"
-                : "category"
+              showSavedOnly ? "category active" : "category"
             }
             onClick={() => {
               setShowSavedOnly(!showSavedOnly);
               setActiveCategory("All");
-              setCurrentPage(1);
             }}
           >
             ♡ Saved Articles ({savedBlogIds.length})
           </button>
-        </div>
+        </div> */}
 
         {/* Blog Cards */}
         <div className="blog-grid">
@@ -318,6 +301,30 @@ function App() {
             <p>Loading articles...</p>
           ) : error ? (
             <p>{error}</p>
+          ) : currentBlogs.length === 0 ? (
+            <div className="no-results">
+              <h3>
+                {showSavedOnly
+                  ? "No saved articles yet"
+                  : "No articles found"}
+              </h3>
+
+              <p>
+                {showSavedOnly
+                  ? "Bookmark your favourite articles to see them here."
+                  : "Try another search or category."}
+              </p>
+
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setActiveCategory("All");
+                  setShowSavedOnly(false);
+                }}
+              >
+                View All Articles
+              </button>
+            </div>
           ) : (
             currentBlogs.map((blog) => {
               const isSaved = savedBlogIds.includes(String(blog.id));
@@ -378,81 +385,19 @@ function App() {
           )}
         </div>
 
-        {/* No Results */}
-        {!loading && !error && filteredBlogs.length === 0 && (
-          <div className="no-results">
-            <h3>
-              {showSavedOnly
-                ? "No saved articles yet"
-                : "No articles found"}
-            </h3>
-
-            <p>
-              {showSavedOnly
-                ? "Bookmark your favourite articles to see them here."
-                : "Try another search or category."}
+        {/* Article count and All Articles link */}
+        {!loading && !error && sortedBlogs.length > 0 && (
+          <>
+            <p className="pagination-info">
+              Showing {currentBlogs.length} of {sortedBlogs.length} matching articles
             </p>
 
-            <button
-              onClick={() => {
-                setSearch("");
-                setActiveCategory("All");
-                setShowSavedOnly(false);
-                setCurrentPage(1);
-              }}
-            >
-              View All Articles
-            </button>
-          </div>
-        )}
-
-        {/* Pagination */}
-        {!loading && !error && totalPages > 1 && (
-          <div className="pagination">
-            <button
-              className="pagination-btn"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-            >
-              ← Previous
-            </button>
-
-            <div className="pagination-numbers">
-              {Array.from(
-                { length: totalPages },
-                (_, index) => index + 1
-              ).map((page) => (
-                <button
-                  key={page}
-                  className={
-                    currentPage === page
-                      ? "page-number active"
-                      : "page-number"
-                  }
-                  onClick={() => handlePageChange(page)}
-                >
-                  {page}
-                </button>
-              ))}
+            <div className="view-all-articles">
+              <Link to="/articles" className="primary-button">
+                View All Articles →
+              </Link>
             </div>
-
-            <button
-              className="pagination-btn"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-            >
-              Next →
-            </button>
-          </div>
-        )}
-
-        {/* Pagination Info */}
-        {!loading && !error && sortedBlogs.length > 0 && (
-          <p className="pagination-info">
-            Showing {startIndex + 1}–
-            {Math.min(startIndex + blogsPerPage, sortedBlogs.length)}
-            {" "}of {sortedBlogs.length} articles
-          </p>
+          </>
         )}
       </section>
 
@@ -525,7 +470,9 @@ function App() {
           <div className="footer-navigation">
             <h3>Explore</h3>
             <a href="#home">Home</a>
-            <a href="#articles">Articles</a>
+            <a href="#articles">Latest Articles</a>
+            <Link to="/articles">All Articles</Link>
+            <Link to="/bookmarks">My Bookmarks</Link>
             <a href="#about">About Us</a>
             <a href="#newsletter">Newsletter</a>
           </div>
