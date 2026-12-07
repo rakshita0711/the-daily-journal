@@ -12,15 +12,22 @@ function App() {
   const [subscribed, setSubscribed] = useState(false);
   const [selectedBlog, setSelectedBlog] = useState(null);
 
+  // Pagination and sorting
+  const [currentPage, setCurrentPage] = useState(1);
+  const [sortOrder, setSortOrder] = useState("newest");
+  const blogsPerPage = 6;
+
   const [allBlogs, setAllBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch blogs from MongoDB through the backend API
+  // Fetch blogs from MongoDB through backend API
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await fetch("https://the-daily-journal-6xrc.onrender.com/api/blogs");
+        const response = await fetch(
+          "https://the-daily-journal-6xrc.onrender.com/api/blogs"
+        );
 
         if (!response.ok) {
           throw new Error("Unable to fetch blogs.");
@@ -47,10 +54,42 @@ function App() {
 
     const matchesSearch =
       blog.title.toLowerCase().includes(search.toLowerCase()) ||
-      blog.description.toLowerCase().includes(search.toLowerCase());
+      (blog.description || "")
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
     return matchesCategory && matchesSearch;
   });
+
+  // Sort articles
+  const sortedBlogs = [...filteredBlogs].sort((a, b) => {
+    if (sortOrder === "az") {
+      return a.title.localeCompare(b.title);
+    }
+
+    if (sortOrder === "za") {
+      return b.title.localeCompare(a.title);
+    }
+
+    const dateA = new Date(a.date).getTime();
+    const dateB = new Date(b.date).getTime();
+
+    return sortOrder === "oldest"
+      ? dateA - dateB
+      : dateB - dateA;
+  });
+
+  // Pagination calculations
+  const totalPages = Math.ceil(
+    sortedBlogs.length / blogsPerPage
+  );
+
+  const startIndex = (currentPage - 1) * blogsPerPage;
+
+  const currentBlogs = sortedBlogs.slice(
+    startIndex,
+    startIndex + blogsPerPage
+  );
 
   // Newsletter
   const handleSubscribe = (e) => {
@@ -60,6 +99,16 @@ function App() {
       setSubscribed(true);
       setEmail("");
     }
+  };
+
+  // Change page
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+
+    document.getElementById("articles")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   };
 
   return (
@@ -136,12 +185,35 @@ function App() {
         {/* Search */}
         <div className="search-box">
           <span>⌕</span>
+
           <input
             type="text"
             placeholder="Search articles..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
           />
+        </div>
+
+        {/* Sort */}
+        <div className="sort-box">
+          <label htmlFor="sort-articles">Sort by:</label>
+
+          <select
+            id="sort-articles"
+            value={sortOrder}
+            onChange={(e) => {
+              setSortOrder(e.target.value);
+              setCurrentPage(1);
+            }}
+          >
+            <option value="newest">Newest to Oldest</option>
+            <option value="oldest">Oldest to Newest</option>
+            <option value="az">Title: A–Z</option>
+            <option value="za">Title: Z–A</option>
+          </select>
         </div>
 
         {/* Categories */}
@@ -154,7 +226,10 @@ function App() {
                   ? "category active"
                   : "category"
               }
-              onClick={() => setActiveCategory(category)}
+              onClick={() => {
+                setActiveCategory(category);
+                setCurrentPage(1);
+              }}
             >
               {category}
             </button>
@@ -168,16 +243,17 @@ function App() {
           ) : error ? (
             <p>{error}</p>
           ) : (
-            filteredBlogs.map((blog) => (
+            currentBlogs.map((blog) => (
               <article className="blog-card" key={blog.id}>
                 <div className="blog-image">
                   {blog.image?.trim() && (
-  <img
-    src={blog.image}
-    alt={blog.title}
-    loading="lazy"
-  />
-)}
+                    <img
+                      src={blog.image}
+                      alt={blog.title}
+                      loading="lazy"
+                    />
+                  )}
+
                   <span className="blog-category">
                     {blog.category}
                   </span>
@@ -209,6 +285,7 @@ function App() {
           )}
         </div>
 
+        {/* No Results */}
         {!loading && !error && filteredBlogs.length === 0 && (
           <div className="no-results">
             <h3>No articles found</h3>
@@ -218,35 +295,87 @@ function App() {
               onClick={() => {
                 setSearch("");
                 setActiveCategory("All");
+                setCurrentPage(1);
               }}
             >
               Clear Filters
             </button>
           </div>
         )}
+
+        {/* Pagination */}
+        {!loading && !error && totalPages > 1 && (
+          <div className="pagination">
+
+            <button
+              className="pagination-btn"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              ← Previous
+            </button>
+
+            <div className="pagination-numbers">
+              {Array.from(
+                { length: totalPages },
+                (_, index) => index + 1
+              ).map((page) => (
+                <button
+                  key={page}
+                  className={
+                    currentPage === page
+                      ? "page-number active"
+                      : "page-number"
+                  }
+                  onClick={() => handlePageChange(page)}
+                >
+                  {page}
+                </button>
+              ))}
+            </div>
+
+            <button
+              className="pagination-btn"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              Next →
+            </button>
+
+          </div>
+        )}
+
+        {/* Pagination Info */}
+        {!loading && !error && sortedBlogs.length > 0 && (
+          <p className="pagination-info">
+            Showing {startIndex + 1}–
+            {Math.min(startIndex + blogsPerPage, sortedBlogs.length)}
+            {" "}of {sortedBlogs.length} articles
+          </p>
+        )}
       </section>
 
       {/* About */}
       <section className="about-section" id="about">
-  <div className="about-image">
-    <img
-      src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1000&q=85"
-      alt="Beautiful library filled with books"
-    />
-  </div>
+        <div className="about-image">
+          <img
+            src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1000&q=85"
+            alt="Beautiful library filled with books"
+          />
+        </div>
 
-  <div className="about-content">
-    <span className="eyebrow">A LITTLE ABOUT US</span>
+        <div className="about-content">
+          <span className="eyebrow">A LITTLE ABOUT US</span>
 
-    <h2>Stories bring us closer.</h2>
+          <h2>Stories bring us closer.</h2>
 
-    <p>
-      The Daily Journal is a creative space for sharing ideas,
-      discovering new perspectives and celebrating everyday life.
-      We believe every story has the power to inspire someone.
-    </p>
-  </div>
-</section>
+          <p>
+            The Daily Journal is a creative space for sharing ideas,
+            discovering new perspectives and celebrating everyday life.
+            We believe every story has the power to inspire someone.
+          </p>
+        </div>
+      </section>
 
       {/* Newsletter */}
       <section className="newsletter" id="newsletter">
@@ -282,47 +411,51 @@ function App() {
       </section>
 
       {/* Footer */}
-     <footer className="footer">
-  <div className="footer-main">
+      <footer className="footer">
+        <div className="footer-main">
 
-    <div className="footer-brand">
-      <a href="#home" className="logo">
-        The Daily<span>Journal.</span>
-      </a>
+          <div className="footer-brand">
+            <a href="#home" className="logo">
+              The Daily<span>Journal.</span>
+            </a>
 
-      <p>
-        A place for curious minds. Discover stories,
-        ideas and inspiration for everyday life.
-      </p>
-    </div>
+            <p>
+              A place for curious minds. Discover stories,
+              ideas and inspiration for everyday life.
+            </p>
+          </div>
 
-    <div className="footer-navigation">
-      <h3>Explore</h3>
-      <a href="#home">Home</a>
-      <a href="#articles">Articles</a>
-      <a href="#about">About Us</a>
-      <a href="#newsletter">Newsletter</a>
-    </div>
+          <div className="footer-navigation">
+            <h3>Explore</h3>
+            <a href="#home">Home</a>
+            <a href="#articles">Articles</a>
+            <a href="#about">About Us</a>
+            <a href="#newsletter">Newsletter</a>
+          </div>
 
-    <div className="footer-contact">
-      <h3>Stay Connected</h3>
+          <div className="footer-contact">
+            <h3>Stay Connected</h3>
 
-      <a href="https://instagram.com" target="_blank" rel="noreferrer">
-        Instagram
-      </a>
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Instagram
+            </a>
 
-      <a href="mailto:hello@example.com">
-        Email Us
-      </a>
-    </div>
+            <a href="mailto:hello@example.com">
+              Email Us
+            </a>
+          </div>
 
-  </div>
+        </div>
 
-  <div className="footer-bottom">
-    <p>© 2026 The Daily Journal. All rights reserved.</p>
-    <p>Made with care for curious minds.</p>
-  </div>
-</footer>
+        <div className="footer-bottom">
+          <p>© 2026 The Daily Journal. All rights reserved.</p>
+          <p>Made with care for curious minds.</p>
+        </div>
+      </footer>
 
       {/* Article Detail Modal */}
       {selectedBlog && (
