@@ -5,6 +5,7 @@ import "./App.css";
 
 function SavedArticles() {
   const [blogs, setBlogs] = useState([]);
+
   const [savedIds, setSavedIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("savedBlogs")) || [];
@@ -14,10 +15,24 @@ function SavedArticles() {
   });
 
   const [loading, setLoading] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const [theme, setTheme] = useState(
     () => localStorage.getItem("journal-theme") || "light"
   );
 
+  // Theme
+  useEffect(() => {
+    localStorage.setItem("journal-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((previousTheme) =>
+      previousTheme === "light" ? "dark" : "light"
+    );
+  };
+
+  // Fetch articles
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
@@ -41,6 +56,7 @@ function SavedArticles() {
     fetchBlogs();
   }, []);
 
+  // Remove bookmark
   const removeBookmark = (id) => {
     const updatedIds = savedIds.filter(
       (savedId) => savedId !== String(id)
@@ -50,6 +66,7 @@ function SavedArticles() {
     localStorage.setItem("savedBlogs", JSON.stringify(updatedIds));
   };
 
+  // Get saved articles
   const savedBlogs = blogs.filter((blog) =>
     savedIds.includes(String(blog.id))
   );
@@ -57,17 +74,79 @@ function SavedArticles() {
   return (
     <div className={`website ${theme}-theme saved-page`}>
 
+      {/* Navigation */}
       <header className="navbar">
         <Link to="/" className="logo">
           The Daily<span>Journal.</span>
         </Link>
 
-        <Link to="/" className="back-link">
-          ← Back to Home
-        </Link>
+        <button
+          className="menu-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
+
+        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
+          <Link to="/" onClick={() => setMenuOpen(false)}>
+            Home
+          </Link>
+
+          <Link
+            to="/#articles"
+            onClick={() => setMenuOpen(false)}
+          >
+            Latest Articles
+          </Link>
+
+          <Link
+            to="/#about"
+            onClick={() => setMenuOpen(false)}
+          >
+            About
+          </Link>
+
+          <Link
+            to="/#newsletter"
+            onClick={() => setMenuOpen(false)}
+          >
+            Contact
+          </Link>
+
+          <Link
+            to="/articles"
+            onClick={() => setMenuOpen(false)}
+          >
+            All Articles
+          </Link>
+
+          <Link
+            to="/bookmarks"
+            onClick={() => setMenuOpen(false)}
+          >
+            My Bookmarks ♡
+          </Link>
+        </nav>
+
+        <div className="nav-actions">
+          <button
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+          >
+            {theme === "light" ? "🌙" : "☀️"}
+          </button>
+
+          <Link to="/#newsletter" className="nav-button">
+            Subscribe →
+          </Link>
+        </div>
       </header>
 
+      {/* Saved Articles */}
       <section className="articles-section">
+
         <div className="section-heading">
           <span className="eyebrow">YOUR PERSONAL COLLECTION</span>
           <h2>My Bookmarks ♡</h2>
@@ -81,7 +160,7 @@ function SavedArticles() {
             <h3>No saved articles yet</h3>
             <p>Explore articles and bookmark the ones you love.</p>
 
-            <Link to="/" className="primary-button">
+            <Link to="/articles" className="primary-button">
               Explore Articles →
             </Link>
           </div>
@@ -94,6 +173,7 @@ function SavedArticles() {
             <div className="blog-grid">
               {savedBlogs.map((blog) => (
                 <article className="blog-card" key={blog.id}>
+
                   <div className="blog-image">
                     {blog.image?.trim() && (
                       <img
@@ -118,6 +198,7 @@ function SavedArticles() {
                   </div>
 
                   <div className="blog-content">
+
                     <div className="blog-meta">
                       <span>{blog.date}</span>
                       <span>◷ {blog.readTime}</span>
@@ -137,17 +218,62 @@ function SavedArticles() {
                         Read More →
                       </Link>
                     </div>
+
                   </div>
                 </article>
               ))}
             </div>
           </>
         )}
+
       </section>
 
+      {/* Footer */}
       <footer className="footer">
+        <div className="footer-main">
+
+          <div className="footer-brand">
+            <Link to="/" className="logo">
+              The Daily<span>Journal.</span>
+            </Link>
+
+            <p>
+              A place for curious minds. Discover stories,
+              ideas and inspiration for everyday life.
+            </p>
+          </div>
+
+          <div className="footer-navigation">
+            <h3>Explore</h3>
+            <Link to="/">Home</Link>
+            <Link to="/#articles">Latest Articles</Link>
+            <Link to="/articles">All Articles</Link>
+            <Link to="/bookmarks">My Bookmarks</Link>
+            <Link to="/#about">About Us</Link>
+            <Link to="/#newsletter">Newsletter</Link>
+          </div>
+
+          <div className="footer-contact">
+            <h3>Stay Connected</h3>
+
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Instagram
+            </a>
+
+            <a href="mailto:hello@example.com">
+              Email Us
+            </a>
+          </div>
+
+        </div>
+
         <div className="footer-bottom">
           <p>© 2026 The Daily Journal. All rights reserved.</p>
+          <p>Made with care for curious minds.</p>
         </div>
       </footer>
 

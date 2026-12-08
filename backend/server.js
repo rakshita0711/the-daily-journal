@@ -7,6 +7,9 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const Blog = require("./models/blog");
+const Reaction = require("./models/reaction");
+const ReadingStreak = require("./models/readingStreak");
+const ReadingTime = require("./models/readingTime");
 
 const app = express();
 
@@ -90,6 +93,276 @@ const formatBlog = (blog) => ({
         year: "numeric",
       })
     : "",
+});
+
+
+// POST: Save or update an article reaction
+app.post("/api/blogs/:id/reactions", async (req, res) => {
+  try {
+    const { visitorId, reaction } = req.body;
+    const blogId = req.params.id;
+
+    const allowedReactions = [
+      "love",
+      "helpful",
+      "interesting",
+      "inspiring",
+    ];
+
+    if (!mongoose.Types.ObjectId.isValid(blogId)) {
+      return res.status(400).json({ message: "Invalid article ID." });
+    }
+
+    if (!visitorId || typeof visitorId !== "string" || visitorId.length > 100) {
+      return res.status(400).json({ message: "Invalid visitor ID." });
+    }
+
+    if (!allowedReactions.includes(reaction)) {
+      return res.status(400).json({ message: "Invalid reaction." });
+    }
+
+    const blog = await Blog.findOne({
+      _id: blogId,
+      status: "published",
+    });
+
+    if (!blog) {
+      return res.status(404).json({ message: "Article not found." });
+    }
+
+    await Reaction.findOneAndUpdate(
+      { blogId, visitorId },
+      { reaction },
+      { upsert: true, new: true, runValidators: true }
+    );
+
+    const results = await Reaction.aggregate([
+      { $match: { blogId: new mongoose.Types.ObjectId(blogId) } },
+      {
+        $group: {
+          _id: "$reaction",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const reactionCounts = {
+      love: 0,
+      helpful: 0,
+      interesting: 0,
+      inspiring: 0,
+    };
+
+    results.forEach((item) => {
+      reactionCounts[item._id] = item.count;
+    });
+
+    res.json({
+      message: "Reaction saved successfully.",
+      reactions: reactionCounts,
+      yourReaction: reaction,
+    });
+  } catch (error) {
+    console.error("Save reaction error:", error);
+    res.status(500).json({
+      message: "Unable to save reaction.",
+    });
+  }
+});
+
+
+
+// GET: Fetch article reaction counts and visitor's reaction
+app.get("/api/blogs/:id/reactions", async (req, res) => {
+  try {
+    const { visitorId } = req.query;
+    const blogId = req.params.id;
+
+    if (!mongoose.Types.ObjectId.isValid(blogId)) {
+      return res.status(400).json({ message: "Invalid article ID." });
+    }
+
+    const blog = await Blog.findOne({
+      _id: blogId,
+      status: "published",
+    });
+
+    if (!blog) {
+      return res.status(404).json({ message: "Article not found." });
+    }
+
+    const results = await Reaction.aggregate([
+      { $match: { blogId: new mongoose.Types.ObjectId(blogId) } },
+      {
+        $group: {
+          _id: "$reaction",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const reactionCounts = {
+      love: 0,
+      helpful: 0,
+      interesting: 0,
+      inspiring: 0,
+    };
+
+    results.forEach((item) => {
+      reactionCounts[item._id] = item.count;
+    });
+
+    let yourReaction = null;
+
+    if (visitorId && typeof visitorId === "string" && visitorId.length <= 100) {
+      const existing = await Reaction.findOne({ blogId, visitorId });
+      yourReaction = existing?.reaction || null;
+    }
+
+    res.json({
+      reactions: reactionCounts,
+      yourReaction,
+    });
+  } catch (error) {
+    console.error("Fetch reactions error:", error);
+    res.status(500).json({
+      message: "Unable to fetch reactions.",
+    });
+  }
+});
+
+
+// POST: Record reading activity
+app.post("/api/reading-streak", async (req, res) => {
+  try {
+    const { visitorId, blogId } = req.body;
+
+    if (
+      !visitorId ||
+      typeof visitorId !== "string" ||
+      visitorId.length > 100
+    ) {
+      return res.status(400).json({
+        message: "Invalid visitor ID.",
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(blogId)) {
+      return res.status(400).json({
+        message: "Invalid article ID.",
+      });
+    }
+
+    const blog = await Blog.findOne({
+      _id: blogId,
+      status: "published",
+    });
+
+    if (!blog) {
+      return res.status(404).json({
+        message: "Article not found.",
+      });
+    }
+
+    const today = new Date().toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+
+    await ReadingStreak.findOneAndUpdate(
+      { visitorId },
+      {
+        $addToSet: { readingDates: today },
+      },
+      {
+        upsert: true,
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    res.json({
+      message: "Reading activity recorded.",
+      date: today,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Unable to record reading activity.",
+    });
+  }
+});
+
+// GET: Fetch reading streak statistics
+app.get("/api/reading-streak/:visitorId", async (req, res) => {
+  try {
+    const { visitorId } = req.params;
+
+    if (!visitorId || visitorId.length > 100) {
+      return res.status(400).json({
+        message: "Invalid visitor ID.",
+      });
+    }
+
+    const record = await ReadingStreak.findOne({ visitorId });
+
+    const dates = record?.readingDates || [];
+    const sortedDates = [...new Set(dates)].sort();
+
+    const dateSet = new Set(sortedDates);
+
+    const today = new Date();
+    const todayKey = today.toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const yesterdayKey = yesterday.toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+
+    let currentStreak = 0;
+    let longestStreak = 0;
+
+    let runningStreak = 0;
+    let previousDate = null;
+
+    sortedDates.forEach((date) => {
+      const currentDate = new Date(`${date}T00:00:00Z`);
+
+      if (
+        previousDate &&
+        (currentDate - previousDate) / 86400000 === 1
+      ) {
+        runningStreak++;
+      } else {
+        runningStreak = 1;
+      }
+
+      longestStreak = Math.max(longestStreak, runningStreak);
+      previousDate = currentDate;
+    });
+
+    if (dateSet.has(todayKey)) {
+      let checkDate = new Date(`${todayKey}T00:00:00Z`);
+
+      while (dateSet.has(checkDate.toISOString().slice(0, 10))) {
+        currentStreak++;
+
+        checkDate.setUTCDate(checkDate.getUTCDate() - 1);
+      }
+    }
+
+    res.json({
+      currentStreak,
+      longestStreak,
+      totalReadingDays: sortedDates.length,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Unable to fetch reading streak.",
+    });
+  }
 });
 
 // GET: Public website - fetch published blogs only
@@ -200,6 +473,89 @@ mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
     console.log("MongoDB connected successfully!");
+
+
+// Save reading time
+app.post("/api/blogs/:id/reading-time", async (req, res) => {
+  try {
+    const { visitorId, seconds } = req.body;
+    const { id } = req.params;
+
+    if (!visitorId || !Number.isFinite(seconds) || seconds < 0) {
+      return res.status(400).json({
+        message: "Valid visitorId and seconds are required",
+      });
+    }
+
+    const blog = await Blog.findById(id);
+
+    if (!blog) {
+      return res.status(404).json({ message: "Article not found" });
+    }
+
+    const readingTime = await ReadingTime.findOneAndUpdate(
+      { blogId: id, visitorId },
+      { $set: { seconds } },
+      { new: true, upsert: true, runValidators: true }
+    );
+
+    res.json({
+      message: "Reading time saved successfully",
+      seconds: readingTime.seconds,
+    });
+  } catch (error) {
+    console.error("Reading time save error:", error);
+    res.status(500).json({ message: "Failed to save reading time" });
+  }
+});
+
+
+
+// Get saved reading time
+app.get("/api/blogs/:id/reading-time/:visitorId", async (req, res) => {
+  try {
+    const { id, visitorId } = req.params;
+
+    const readingTime = await ReadingTime.findOne({
+      blogId: id,
+      visitorId,
+    });
+
+    res.json({
+      seconds: readingTime ? readingTime.seconds : 0,
+    });
+  } catch (error) {
+    console.error("Reading time fetch error:", error);
+    res.status(500).json({
+      message: "Failed to fetch reading time",
+    });
+  }
+});
+
+
+// Reset reading time
+app.delete("/api/blogs/:id/reading-time/:visitorId", async (req, res) => {
+  try {
+    const { id, visitorId } = req.params;
+
+    await ReadingTime.findOneAndDelete({
+      blogId: id,
+      visitorId,
+    });
+
+    res.json({
+      message: "Reading time reset successfully",
+      seconds: 0,
+    });
+  } catch (error) {
+    console.error("Reading time reset error:", error);
+    res.status(500).json({
+      message: "Failed to reset reading time",
+    });
+  }
+});
+
+
 
     app.listen(process.env.PORT || 5000, () => {
       console.log(

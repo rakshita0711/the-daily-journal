@@ -2515,3 +2515,288 @@ button {
   background: #292929;
   color: #d99a78;
 }
+
+
+/* Quote of the Day */
+
+.quote-section {
+  max-width: 1100px;
+  margin: 25px auto;
+  padding: 30px 20px;
+  text-align: center;
+  background: var(--background);
+  border: 1px solid rgba(189, 118, 84, 0.25);
+  border-radius: 16px;
+}
+
+.quote-content {
+  max-width: 750px;
+  margin: auto;
+}
+
+.quote-label {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.quote-content h2 {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--dark);
+}
+
+.quote-author {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 15px;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .quote-section {
+    margin: 20px 12px;
+    padding: 25px 16px;
+  }
+
+  .quote-content h2 {
+    font-size: 22px;
+  }
+}
+
+
+/* Surprise Me Button */
+
+.surprise-btn {
+  display: inline-block;
+  margin: 12px 8px;
+  padding: 13px 25px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.surprise-btn:hover {
+  transform: translateY(-3px);
+  opacity: 0.9;
+}
+
+/* Reading Streak */
+
+.streak-section {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 40px 25px;
+  text-align: center;
+  background: var(--background);
+  border: 1px solid rgba(189, 118, 84, 0.25);
+  border-radius: 16px;
+}
+
+.streak-section h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  color: var(--dark);
+  margin: 10px 0 30px;
+}
+
+.streak-stats {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.streak-card {
+  flex: 1;
+  max-width: 220px;
+  min-width: 150px;
+  padding: 25px 15px;
+  background: var(--white);
+  border-radius: 12px;
+  border: 1px solid rgba(189, 118, 84, 0.15);
+}
+
+.streak-card span {
+  font-size: 30px;
+}
+
+.streak-card h3 {
+  font-size: 32px;
+  color: var(--primary);
+  margin: 10px 0 5px;
+}
+
+.streak-card p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.streak-message {
+  margin-top: 25px;
+  color: var(--muted);
+  font-style: italic;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .streak-section {
+    margin: 20px 12px;
+    padding: 30px 15px;
+  }
+
+  .streak-section h2 {
+    font-size: 23px;
+  }
+
+  .streak-card {
+    min-width: 110px;
+  }
+}
+
+
+/* ============================= */
+/* ARTICLE REACTIONS */
+/* ============================= */
+
+.article-reactions {
+  margin: 60px 0 45px;
+  padding: 30px;
+  border-radius: 18px;
+  background: var(--card-bg, #f5f7f4);
+  text-align: center;
+}
+
+.article-reactions h2 {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.article-reactions > p {
+  margin-bottom: 25px;
+  opacity: 0.75;
+}
+
+.reaction-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.reaction-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 18px 10px;
+  border: 1px solid #dce5d8;
+  border-radius: 14px;
+  background: white;
+  color: #333;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.reaction-button:hover {
+  transform: translateY(-5px);
+  border-color: #4f8f45;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.reaction-button.active {
+  border: 2px solid #4f8f45;
+  background: #eef7e9;
+  transform: translateY(-3px);
+}
+
+.reaction-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.reaction-emoji {
+  font-size: 30px;
+}
+
+.reaction-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.reaction-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4f8f45;
+}
+
+.reaction-thank-you {
+  margin-top: 22px;
+  color: #4f8f45;
+  font-weight: 600;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+  .article-reactions {
+    padding: 22px 14px;
+  }
+
+  .reaction-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .article-reactions h2 {
+    font-size: 21px;
+  }
+}
+
+
+
+/* Reading Time Tracker */
+.reading-time-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: #eef7e9;
+  color: #4f8f45;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+
+
+.reset-reading-time-button {
+  padding: 8px 14px;
+  border: 1px solid #4f8f45;
+  border-radius: 8px;
+  background: white;
+  color: #4f8f45;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.reset-reading-time-button:hover {
+  background: #4f8f45;
+  color: white;
+}
+
+.reset-reading-time-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

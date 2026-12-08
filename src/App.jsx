@@ -2,15 +2,38 @@
 import { useState, useEffect } from "react";
 import { categories } from "./data/blogs";
 import "./App.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { quotes } from "./data/quotes";
+import { getVisitorId } from "./utils/visitorId";
 
 function App() {
+  const navigate = useNavigate();
+
+  // Quote of the Day
+  const today = new Date();
+  const dateKey = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  ).getTime();
+
+  const quoteIndex =
+    Math.floor(dateKey / 86400000) % quotes.length;
+
+  const dailyQuote = quotes[quoteIndex];
+  const [readingStats, setReadingStats] = useState({
+  currentStreak: 0,
+  longestStreak: 0,
+  totalReadingDays: 0,
+});
+
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [selectedBlog, setSelectedBlog] = useState(null);
+  
 
   // Theme
   const [theme, setTheme] = useState(
@@ -20,6 +43,36 @@ function App() {
   useEffect(() => {
     localStorage.setItem("journal-theme", theme);
   }, [theme]);
+
+  // Fetch reading streak from MongoDB
+useEffect(() => {
+  const fetchReadingStats = async () => {
+    try {
+      const visitorId = getVisitorId();
+
+      const response = await fetch(
+        `http://localhost:5000/api/reading-streak/${encodeURIComponent(visitorId)}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to fetch reading streak.");
+      }
+
+      const data = await response.json();
+      setReadingStats(data);
+    } catch (error) {
+      console.error("Reading streak error:", error);
+    }
+  };
+
+  fetchReadingStats();
+
+  window.addEventListener("reading-streak-updated", fetchReadingStats);
+
+  return () => {
+    window.removeEventListener("reading-streak-updated", fetchReadingStats);
+  };
+}, []);
 
   const toggleTheme = () => {
     setTheme((previousTheme) =>
@@ -59,6 +112,22 @@ function App() {
   const [allBlogs, setAllBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Surprise Me
+  const handleSurpriseMe = () => {
+    if (allBlogs.length === 0) {
+      alert("No articles available yet!");
+      return;
+    }
+
+    const randomIndex = Math.floor(
+      Math.random() * allBlogs.length
+    );
+
+    const randomBlog = allBlogs[randomIndex];
+
+    navigate(`/blog/${randomBlog.id || randomBlog._id}`);
+  };
 
   // Fetch blogs from MongoDB
   useEffect(() => {
@@ -122,7 +191,7 @@ function App() {
       : dateB - dateA;
   });
 
-  // Show only 6 articles on homepage
+  // Show only 3 articles on homepage
   const currentBlogs = sortedBlogs.slice(0, 3);
 
   // Newsletter
@@ -212,6 +281,13 @@ function App() {
           <a href="#articles" className="primary-button">
             Explore Articles →
           </a>
+
+          <button
+            className="surprise-btn"
+            onClick={handleSurpriseMe}
+          >
+            🎲 Surprise Me
+          </button>
         </div>
 
         <div className="hero-image">
@@ -227,6 +303,48 @@ function App() {
         </div>
       </section>
 
+      {/* Quote of the Day */}
+      <section className="quote-section">
+        <div className="quote-content">
+          <span className="quote-label">QUOTE OF THE DAY</span>
+
+          <h2>“{dailyQuote.text}”</h2>
+
+          <p className="quote-author">— {dailyQuote.author}</p>
+        </div>
+      </section>
+
+      {/* Reading Streak */}
+<section className="streak-section">
+  <span className="quote-label">YOUR READING JOURNEY</span>
+
+  <h2>Keep Your Reading Habit Alive! 🔥</h2>
+
+  <div className="streak-stats">
+    <div className="streak-card">
+      <span>🔥</span>
+      <h3>{readingStats.currentStreak}</h3>
+      <p>Current Streak</p>
+    </div>
+
+    <div className="streak-card">
+      <span>🏆</span>
+      <h3>{readingStats.longestStreak}</h3>
+      <p>Longest Streak</p>
+    </div>
+
+    <div className="streak-card">
+      <span>📚</span>
+      <h3>{readingStats.totalReadingDays}</h3>
+      <p>Reading Days</p>
+    </div>
+  </div>
+
+  <p className="streak-message">
+    Every page you read brings you closer to your goals.
+  </p>
+</section>
+
       {/* Latest Articles */}
       <section className="articles-section" id="articles">
         <div className="section-heading">
@@ -235,66 +353,7 @@ function App() {
           <p>Fresh perspectives and stories worth reading.</p>
         </div>
 
-        {/* Search */}
-        {/* <div className="search-box">
-          <span>⌕</span>
-
-          <input
-            type="text"
-            placeholder="Search articles..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div> */}
-
-        {/* Sort */}
-        {/* <div className="sort-box">
-          <label htmlFor="sort-articles">Sort by:</label>
-
-          <select
-            id="sort-articles"
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value)}
-          >
-            <option value="newest">Newest to Oldest</option>
-            <option value="oldest">Oldest to Newest</option>
-            <option value="az">Title: A–Z</option>
-            <option value="za">Title: Z–A</option>
-          </select>
-        </div> */}
-
         {/* Categories */}
-        {/* <div className="categories">
-          {categories.map((category) => (
-            <button
-              key={category}
-              className={
-                activeCategory === category && !showSavedOnly
-                  ? "category active"
-                  : "category"
-              }
-              onClick={() => {
-                setActiveCategory(category);
-                setShowSavedOnly(false);
-              }}
-            >
-              {category}
-            </button>
-          ))}
-
-          <button
-            className={
-              showSavedOnly ? "category active" : "category"
-            }
-            onClick={() => {
-              setShowSavedOnly(!showSavedOnly);
-              setActiveCategory("All");
-            }}
-          >
-            ♡ Saved Articles ({savedBlogIds.length})
-          </button>
-        </div> */}
-
         {/* Blog Cards */}
         <div className="blog-grid">
           {loading ? (

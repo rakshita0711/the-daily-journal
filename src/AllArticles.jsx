@@ -13,12 +13,24 @@ function AllArticles() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const articlesPerPage = 6;
 
-  const [theme] = useState(
+  const [theme, setTheme] = useState(
     () => localStorage.getItem("journal-theme") || "light"
   );
+
+  // Theme
+  useEffect(() => {
+    localStorage.setItem("journal-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((previousTheme) =>
+      previousTheme === "light" ? "dark" : "light"
+    );
+  };
 
   // Bookmarks
   const [savedIds, setSavedIds] = useState(() => {
@@ -148,9 +160,68 @@ function AllArticles() {
           The Daily<span>Journal.</span>
         </Link>
 
-        <Link to="/" className="back-link">
-          ← Back to Home
-        </Link>
+        <button
+          className="menu-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
+
+        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
+          <Link to="/" onClick={() => setMenuOpen(false)}>
+            Home
+          </Link>
+
+          <Link
+            to="/#articles"
+            onClick={() => setMenuOpen(false)}
+          >
+            Latest Articles
+          </Link>
+
+          <Link
+            to="/#about"
+            onClick={() => setMenuOpen(false)}
+          >
+            About
+          </Link>
+
+          <Link
+            to="/#newsletter"
+            onClick={() => setMenuOpen(false)}
+          >
+            Contact
+          </Link>
+
+          <Link
+            to="/articles"
+            onClick={() => setMenuOpen(false)}
+          >
+            All Articles
+          </Link>
+
+          <Link
+            to="/bookmarks"
+            onClick={() => setMenuOpen(false)}
+          >
+            My Bookmarks ♡
+          </Link>
+        </nav>
+
+        <div className="nav-actions">
+          <button
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+          >
+            {theme === "light" ? "🌙" : "☀️"}
+          </button>
+
+          <Link to="/#newsletter" className="nav-button">
+            Subscribe →
+          </Link>
+        </div>
       </header>
 
       {/* Articles Section */}
@@ -348,8 +419,50 @@ function AllArticles() {
 
       {/* Footer */}
       <footer className="footer">
+        <div className="footer-main">
+
+          <div className="footer-brand">
+            <Link to="/" className="logo">
+              The Daily<span>Journal.</span>
+            </Link>
+
+            <p>
+              A place for curious minds. Discover stories,
+              ideas and inspiration for everyday life.
+            </p>
+          </div>
+
+          <div className="footer-navigation">
+            <h3>Explore</h3>
+            <Link to="/">Home</Link>
+            <Link to="/#articles">Latest Articles</Link>
+            <Link to="/articles">All Articles</Link>
+            <Link to="/bookmarks">My Bookmarks</Link>
+            <Link to="/#about">About Us</Link>
+            <Link to="/#newsletter">Newsletter</Link>
+          </div>
+
+          <div className="footer-contact">
+            <h3>Stay Connected</h3>
+
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Instagram
+            </a>
+
+            <a href="mailto:hello@example.com">
+              Email Us
+            </a>
+          </div>
+
+        </div>
+
         <div className="footer-bottom">
           <p>© 2026 The Daily Journal. All rights reserved.</p>
+          <p>Made with care for curious minds.</p>
         </div>
       </footer>
 
